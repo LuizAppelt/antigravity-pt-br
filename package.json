@@ -14,7 +14,8 @@
     "stop": "node src/daemon.mjs --stop",
     "status": "node src/daemon.mjs --status",
     "install:plugin": "node tools/install.mjs --install",
-    "uninstall:plugin": "node tools/install.mjs --uninstall"
+    "uninstall:plugin": "node tools/install.mjs --uninstall",
+    "update:plugin": "node tools/install.mjs --update"
   },
   "keywords": [
     "antigravity",

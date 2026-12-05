@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getStatus, isProcessAlive, readPidFile, stopDaemon } from '../src/daemon.mjs';
+import { applyUpdate, checkForUpdate } from '../src/updater.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -207,10 +208,43 @@ export async function showStatus({ homeDir = os.homedir() } = {}) {
   return { installed, enabled, daemon: daemonStatus };
 }
 
+export async function updatePlugin({ paths = getInstallPaths() } = {}) {
+  const targetDir = paths.installDir;
+  let info;
+  try {
+    info = await checkForUpdate({ rootDir: targetDir });
+  } catch (err) {
+    console.log(`Não foi possível verificar atualizações: ${err.message}`);
+    return { updated: false, error: err.message };
+  }
+
+  if (!info.hasUpdate) {
+    console.log(`Antigravity PT-BR já está atualizado (v${info.currentVersion}).`);
+    return { updated: false, currentVersion: info.currentVersion };
+  }
+
+  if (!info.assetUrl || !info.assetName) {
+    console.log(`Nova versão v${info.latestVersion} encontrada, mas sem pacote compatível na Release.`);
+    return { updated: false, latestVersion: info.latestVersion };
+  }
+
+  console.log(`Atualizando Antigravity PT-BR de v${info.currentVersion} para v${info.latestVersion}...`);
+  await stopDaemon({ pidFile: paths.pidFile }).catch(() => {});
+  const res = await applyUpdate({
+    targetDir,
+    assetUrl: info.assetUrl,
+    assetName: info.assetName,
+  });
+  const daemonPid = startDetachedDaemon(targetDir);
+  console.log(`Atualizado para v${res.updatedVersion}! Daemon ativo (PID ${daemonPid}).`);
+  return { updated: true, updatedVersion: res.updatedVersion, daemonPid };
+}
+
 function parseArgs(argv = process.argv.slice(2)) {
   const flags = new Set(argv);
   if (flags.has('--install')) return 'install';
   if (flags.has('--uninstall')) return 'uninstall';
+  if (flags.has('--update')) return 'update';
   if (flags.has('--status')) return 'status';
   return 'help';
 }
@@ -228,12 +262,17 @@ async function main() {
     return;
   }
 
+  if (action === 'update') {
+    await updatePlugin();
+    return;
+  }
+
   if (action === 'status') {
     await showStatus();
     return;
   }
 
-  console.log('Uso: node tools/install.mjs [--install | --uninstall | --status]');
+  console.log('Uso: node tools/install.mjs [--install | --uninstall | --update | --status]');
 }
 
 const isDirectRun =
