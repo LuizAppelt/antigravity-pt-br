@@ -335,6 +335,20 @@ export async function injectTarget({
   );
 }
 
+export async function isTargetMounted(target) {
+  if (!target?.webSocketDebuggerUrl) {
+    return false;
+  }
+  return withCdpSession(target.webSocketDebuggerUrl, async (cdp) => {
+    const res = await cdp.send('Runtime.evaluate', {
+      expression: 'Boolean(globalThis.__agPtBrTranslator?.getStats?.()?.mounted)',
+      returnByValue: true,
+      awaitPromise: false,
+    });
+    return Boolean(res?.result?.value);
+  }).catch(() => false);
+}
+
 /**
  * Destroys the translator on a target and removes any registered new-document script.
  */

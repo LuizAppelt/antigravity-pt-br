@@ -9,6 +9,7 @@ import {
   getDevToolsActivePortPath,
   getDictionaryPathForKind,
   injectTarget,
+  isTargetMounted,
   listTargets,
 } from './cdp-client.mjs';
 
@@ -102,7 +103,10 @@ export async function injectAllTargets({
     activeIds.add(target.id);
     const prev = injectedState.get(target.id);
     if (prev && prev.kind === kind && prev.url === (target.url || '')) {
-      continue;
+      const mounted = await isTargetMounted(target);
+      if (mounted) {
+        continue;
+      }
     }
 
     try {
