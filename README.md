@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="./assets/antigravity-logo.png" alt="Logo do Antigravity" width="120" />
+ <img width="150" height="150" alt="antigravity-icon__full-color" src="https://github.com/user-attachments/assets/32829117-3ce6-46c8-b1f1-32516ba411e9" />
 
   <h1>antigravity pt-br</h1>
 
