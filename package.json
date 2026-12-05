@@ -1,0 +1,27 @@
+{
+  "name": "antigravity-pt-br",
+  "version": "1.0.0",
+  "description": "Non-destructive Brazilian Portuguese (pt-BR) UI localization for Google Antigravity IDE and Swarm Board via CDP.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "main": "src/dom-translator.js",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "start": "node src/daemon.mjs --watch",
+    "once": "node src/daemon.mjs --once",
+    "stop": "node src/daemon.mjs --stop",
+    "status": "node src/daemon.mjs --status",
+    "install:plugin": "node tools/install.mjs --install",
+    "uninstall:plugin": "node tools/install.mjs --uninstall"
+  },
+  "keywords": [
+    "antigravity",
+    "i18n",
+    "pt-BR",
+    "portuguese",
+    "localization",
+    "cdp"
+  ]
+}
