@@ -1,7 +1,13 @@
 #!/usr/bin/env node
+import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  UPDATE_CHECK_INTERVAL_MS,
+  applyUpdate,
+  checkForUpdate,
+} from './updater.mjs';
 import {
   classifyTarget,
   destroyTarget,
@@ -270,6 +276,7 @@ async function runWatch() {
   const injectedState = new Map();
   let shuttingDown = false;
   let timer = null;
+  let updateTimer = null;
 
   const shutdown = async () => {
     if (shuttingDown) {
@@ -279,6 +286,10 @@ async function runWatch() {
     if (timer) {
       clearTimeout(timer);
       timer = null;
+    }
+    if (updateTimer) {
+      clearTimeout(updateTimer);
+      updateTimer = null;
     }
     await removePidFile(PID_FILE);
     process.exit(0);
@@ -301,6 +312,42 @@ async function runWatch() {
       timer = setTimeout(poll, POLL_INTERVAL_MS);
     }
   };
+
+  const runAutoUpdateCheck = async () => {
+    if (shuttingDown || process.env.AG_PTBR_NO_AUTO_UPDATE === '1') {
+      return;
+    }
+    try {
+      const info = await checkForUpdate({ rootDir: ROOT_DIR });
+      if (info.hasUpdate && info.assetUrl && info.assetName) {
+        await applyUpdate({
+          targetDir: ROOT_DIR,
+          assetUrl: info.assetUrl,
+          assetName: info.assetName,
+        });
+        await removePidFile(PID_FILE);
+        const child = spawn(process.execPath, [path.join(ROOT_DIR, 'src', 'daemon.mjs'), '--watch'], {
+          cwd: ROOT_DIR,
+          detached: true,
+          stdio: 'ignore',
+          windowsHide: true,
+        });
+        child.unref();
+        process.exit(0);
+      }
+    } catch {
+      // Offline or GitHub API rate-limited; retry on next interval
+    }
+    if (!shuttingDown) {
+      updateTimer = setTimeout(runAutoUpdateCheck, UPDATE_CHECK_INTERVAL_MS);
+      updateTimer.unref?.();
+    }
+  };
+
+  if (process.env.AG_PTBR_NO_AUTO_UPDATE !== '1') {
+    updateTimer = setTimeout(runAutoUpdateCheck, 30000);
+    updateTimer.unref?.();
+  }
 
   await poll();
 }
