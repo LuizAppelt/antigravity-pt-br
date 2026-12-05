@@ -13,14 +13,14 @@
 
   <p>
     <a href="https://github.com/LuizAppelt/antigravity-pt-br/releases/latest">
-      <img src="https://img.shields.io/badge/Release-v1.0-blueviolet?style=for-the-badge&logo=github&logoColor=white" alt="Release v1.0" />
+      <img height="28" src="https://img.shields.io/badge/Release-v1.0-blueviolet?style=for-the-badge&logo=github&logoColor=white" alt="Release v1.0" />
     </a>
-    <img src="https://img.shields.io/badge/Node.js-%3E%3D22.0.0-339933?style=for-the-badge&logo=node.js&logoColor=white" alt="Node.js >= 22.0.0" />
-    <img src="https://img.shields.io/badge/JavaScript-ES2024-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript" />
-    <img src="https://img.shields.io/badge/Chrome%20DevTools%20Protocol-CDP-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Chrome DevTools Protocol" />
-    <img src="https://img.shields.io/badge/JSON-Dictionaries-000000?style=for-the-badge&logo=json&logoColor=white" alt="JSON" />
-    <img src="https://img.shields.io/badge/Dependencies-0-brightgreen?style=for-the-badge" alt="Zero Dependencies" />
-    <img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="License MIT" />
+    <img height="28" src="https://img.shields.io/badge/Node.js-%3E%3D22.0.0-339933?style=for-the-badge&logo=node.js&logoColor=white" alt="Node.js >= 22.0.0" />
+    <img height="28" src="https://img.shields.io/badge/JavaScript-ES2024-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript" />
+    <img height="28" src="https://img.shields.io/badge/Chrome%20DevTools%20Protocol-CDP-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Chrome DevTools Protocol" />
+    <img height="28" src="https://img.shields.io/badge/JSON-Dictionaries-000000?style=for-the-badge&logo=json&logoColor=white" alt="JSON" />
+    <img height="28" src="https://img.shields.io/badge/Dependencies-0-brightgreen?style=for-the-badge" alt="Zero Dependencies" />
+    <img height="28" src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="License MIT" />
   </p>
 
   <p>
