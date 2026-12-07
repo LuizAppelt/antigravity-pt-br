@@ -1,6 +1,6 @@
 {
   "name": "antigravity-pt-br",
-  "version": "1.0.1",
+  "version": "2.38.0",
   "description": "Non-destructive Brazilian Portuguese (pt-BR) UI localization for Google Antigravity IDE and Swarm Board via CDP.",
   "license": "MIT",
   "engines": {

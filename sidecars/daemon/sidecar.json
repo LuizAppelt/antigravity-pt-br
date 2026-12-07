@@ -1,0 +1,10 @@
+{
+  "command": "node",
+  "args": [
+    "../../src/daemon.mjs",
+    "--watch"
+  ],
+  "restart_policy": "always",
+  "display_name": "Antigravity PT-BR Daemon",
+  "description": "Localização automática em tempo real (pt-BR) da interface do Google Antigravity e do Swarm Board via CDP."
+}

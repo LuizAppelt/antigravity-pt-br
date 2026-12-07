@@ -8,7 +8,7 @@ const execFileAsync = promisify(execFile);
 
 export const DEFAULT_REPO = 'LuizAppelt/antigravity-pt-br';
 export const UPDATE_CHECK_INTERVAL_MS = 12 * 60 * 60 * 1000;
-const SYNC_ENTRIES = ['src', 'dictionaries', 'tools', 'package.json', 'plugin.json', 'README.md', 'LICENSE'];
+const SYNC_ENTRIES = ['src', 'sidecars', 'dictionaries', 'tools', 'package.json', 'plugin.json', 'README.md', 'LICENSE'];
 
 export function parseSemver(raw) {
   const m = String(raw || '').trim().replace(/^v/i, '').match(/^(\d+)\.(\d+)\.(\d+)/);

@@ -35,7 +35,7 @@ jobs:
         if: runner.os != 'Windows'
         run: |
           mkdir -p dist/antigravity-pt-br
-          cp -r src dictionaries tools package.json plugin.json README.md LICENSE dist/antigravity-pt-br/
+          cp -r src sidecars dictionaries tools package.json plugin.json README.md LICENSE dist/antigravity-pt-br/
           printf '#!/usr/bin/env bash\nset -euo pipefail\ncd "$(dirname "$0")"\nnode tools/install.mjs --install\n' > dist/antigravity-pt-br/install.sh
           chmod +x dist/antigravity-pt-br/install.sh
           tar -czf "dist/antigravity-pt-br-${{ github.ref_name }}-${{ matrix.target }}.tar.gz" -C dist antigravity-pt-br
@@ -45,7 +45,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist/antigravity-pt-br | Out-Null
-          Copy-Item -Recurse src, dictionaries, tools, package.json, plugin.json, README.md, LICENSE -Destination dist/antigravity-pt-br
+          Copy-Item -Recurse src, sidecars, dictionaries, tools, package.json, plugin.json, README.md, LICENSE -Destination dist/antigravity-pt-br
           "@echo off`r`ncd /d `"%~dp0`"`r`nnode tools\install.mjs --install`r`npause`r`n" | Set-Content -Path dist/antigravity-pt-br/instalar.bat -Encoding Ascii
           Compress-Archive -Path dist/antigravity-pt-br -DestinationPath "dist/antigravity-pt-br-${{ github.ref_name }}-${{ matrix.target }}.zip"
 

@@ -13,7 +13,7 @@
 
   <p>
     <a href="https://github.com/LuizAppelt/antigravity-pt-br/releases/latest">
-      <img height="28" src="https://img.shields.io/badge/Release-v1.0-blueviolet?style=for-the-badge&logo=github&logoColor=white" alt="Release v1.0" />
+      <img height="28" src="https://img.shields.io/badge/Release-v2.38.0-blueviolet?style=for-the-badge&logo=github&logoColor=white" alt="Release v2.38.0" />
     </a>
     <img height="28" src="https://img.shields.io/badge/Node.js-%3E%3D22.0.0-339933?style=for-the-badge&logo=node.js&logoColor=white" alt="Node.js >= 22.0.0" />
     <img height="28" src="https://img.shields.io/badge/JavaScript-ES2024-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript" />

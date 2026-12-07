@@ -35,6 +35,7 @@ const COPY_ENTRIES = [
   'plugin.json',
   'README.md',
   'dictionaries',
+  'sidecars',
   'src',
   'tools',
 ];
