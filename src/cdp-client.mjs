@@ -349,6 +349,20 @@ export async function isTargetMounted(target) {
   }).catch(() => false);
 }
 
+export async function collectTargetMissingStrings(target) {
+  if (!target?.webSocketDebuggerUrl) {
+    return [];
+  }
+  return withCdpSession(target.webSocketDebuggerUrl, async (cdp) => {
+    const res = await cdp.send('Runtime.evaluate', {
+      expression: 'globalThis.__agPtBrTranslator?.getMissingStrings?.() || []',
+      returnByValue: true,
+      awaitPromise: false,
+    });
+    return Array.isArray(res?.result?.value) ? res.result.value : [];
+  }).catch(() => []);
+}
+
 /**
  * Destroys the translator on a target and removes any registered new-document script.
  */

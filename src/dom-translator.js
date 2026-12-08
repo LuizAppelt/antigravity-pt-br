@@ -58,8 +58,21 @@
     flushKind: null,
     modifiedTextNodes: new Set(),
     modifiedElements: new Set(),
+    missingStrings: new Set(),
     runs: 0
   };
+
+  function recordMissingString(raw) {
+    if (!state.mounted || state.missingStrings.size >= 500) return;
+    if (typeof raw !== 'string') return;
+    var t = raw.trim();
+    if (t.length < 3 || t.length > 140) return;
+    if (/^[\d\s.,:%+\-*/()[\]{}]+$/.test(t)) return;
+    if (/^(?:https?:\/\/|file:\/\/|[a-zA-Z]:\\|\/)/i.test(t)) return;
+    if (/[áàâãéêíóôõúçÁÀÂÃÉÊÍÓÔÕÚÇ]/.test(t)) return;
+    if (!/[a-zA-Z]{2,}/.test(t)) return;
+    state.missingStrings.add(t);
+  }
 
   function compilePatternList(list) {
     var compiled = [];
@@ -231,6 +244,8 @@
       }
       state.modifiedTextNodes.add(textNode);
       textNode.nodeValue = translated;
+    } else {
+      recordMissingString(current);
     }
   }
 
@@ -464,13 +479,19 @@
       patternCount: state.patterns.length,
       translatedTextNodes: state.modifiedTextNodes.size,
       translatedAttributes: state.modifiedElements.size,
+      missingCount: state.missingStrings.size,
       runs: state.runs
     };
+  }
+
+  function getMissingStrings() {
+    return Array.from(state.missingStrings);
   }
 
   return {
     mount: mount,
     destroy: destroy,
-    getStats: getStats
+    getStats: getStats,
+    getMissingStrings: getMissingStrings
   };
 });

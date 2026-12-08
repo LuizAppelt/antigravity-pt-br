@@ -10,6 +10,7 @@ import {
 } from './updater.mjs';
 import {
   classifyTarget,
+  collectTargetMissingStrings,
   destroyTarget,
   discoverDevToolsPort,
   getDevToolsActivePortPath,
@@ -146,6 +147,50 @@ export async function injectAllTargets({
   }
 
   return { port, totalTargets: targets.length, injected: results };
+}
+
+export const MISSING_STRINGS_FILE = path.join(ROOT_DIR, 'missing-strings.json');
+
+export async function flushMissingStrings({
+  port,
+  rootDir = ROOT_DIR,
+  missingFile = path.join(rootDir, 'missing-strings.json'),
+} = {}) {
+  const targets = await listTargets(port);
+  const collected = new Set();
+  for (const target of targets) {
+    if (!classifyTarget(target)) continue;
+    const items = await collectTargetMissingStrings(target);
+    for (const s of items) collected.add(s);
+  }
+  if (collected.size === 0) return { added: 0, total: 0 };
+
+  let existing = [];
+  try {
+    const prev = JSON.parse(await fs.readFile(missingFile, 'utf8'));
+    if (Array.isArray(prev?.strings)) existing = prev.strings;
+  } catch {
+    // first run
+  }
+  const merged = new Set(existing);
+  const before = merged.size;
+  for (const s of collected) merged.add(s);
+  if (merged.size === before) return { added: 0, total: merged.size };
+
+  let version = null;
+  try {
+    const pkg = JSON.parse(await fs.readFile(path.join(rootDir, 'package.json'), 'utf8'));
+    version = pkg.version || null;
+  } catch {}
+
+  const payload = {
+    pluginVersion: version,
+    updatedAt: new Date().toISOString(),
+    count: merged.size,
+    strings: Array.from(merged).sort(),
+  };
+  await fs.writeFile(missingFile, JSON.stringify(payload, null, 2) + '\n', 'utf8');
+  return { added: merged.size - before, total: merged.size };
 }
 
 export async function destroyAllTargets({
@@ -298,12 +343,18 @@ async function runWatch() {
   process.on('SIGINT', shutdown);
   process.on('SIGTERM', shutdown);
 
+  const collectMissing = process.env.AG_PTBR_COLLECT_MISSING === '1';
+  let pollCount = 0;
   const poll = async () => {
     if (shuttingDown) {
       return;
     }
     try {
-      await injectAllTargets({ injectedState });
+      const res = await injectAllTargets({ injectedState });
+      pollCount += 1;
+      if (collectMissing && pollCount % 240 === 1 && res?.port) {
+        await flushMissingStrings({ port: res.port }).catch(() => {});
+      }
     } catch {
       // Antigravity may not be running yet; retry on next tick
       injectedState.clear();
